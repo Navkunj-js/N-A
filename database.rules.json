@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomId": {
+        ".read": true,
+        ".write": true,
+        "members": {
+          "$deviceId": {
+            ".validate": "newData.isString() && (newData.val() === 'Nav' || newData.val() === 'Anu')"
+          }
+        },
+        "messages": {
+          "$messageId": {
+            ".write": "root.child('rooms').child($roomId).child('members').child(newData.child('sender').val()).exists()",
+            ".validate": "newData.hasChildren(['sender', 'type', 'text', 'mediaUrl', 'time'])",
+            "sender": {
+              ".validate": "newData.isString()"
+            },
+            "type": {
+              ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image' || newData.val() === 'video' || newData.val() === 'voice')"
+            },
+            "text": {
+              ".validate": "newData.isString()"
+            },
+            "mediaUrl": {
+              ".validate": "newData.isString()"
+            },
+            "time": {
+              ".validate": "newData.isNumber()"
+            },
+            "edited": {
+              ".validate": "newData.isBoolean()"
+            },
+            "deleted": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
