@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Pink Gradient -->
+
+    <gradient
+        android:startColor="#FFB6CC"
+        android:endColor="#FF91B7"
+        android:angle="90"/>
+
+    <!-- Rounded -->
+
+    <corners android:radius="22dp"/>
+
+</shape>

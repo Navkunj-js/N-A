@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 👇 padding add karo -->
+    <item
+        android:drawable="@drawable/ic_logo"
+        android:gravity="center"
+        android:width="63dp"
+        android:height="63dp"/>
+
+</layer-list>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 🌸 Glass Gradient -->
+
+    <gradient
+        android:startColor="#44FFB6D5"
+        android:endColor="#22FF8FBF"
+        android:angle="270"/>
+
+    <!-- 💖 Rounded -->
+
+    <corners android:radius="26dp"/>
+
+    <!-- ✨ Glow Border -->
+
+    <stroke
+        android:width="1.5dp"
+        android:color="#66FFC7E0"/>
+
+</shape>

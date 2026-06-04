@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Premium edit-message dialog  — drop this into res/layout/
+  Uses the same premium_dialog_bg and app color palette as the rest of the app.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/premium_dialog_bg"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- ── Header row ── -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Pencil icon pill -->
+        <TextView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/send_action_bg"
+            android:gravity="center"
+            android:text="✏️"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Edit message"
+                android:textColor="#FFD8E8"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Update your message below"
+                android:textColor="#99FDEBF1"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ── Divider ── -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="14dp"
+        android:background="#22FFFFFF" />
+
+    <!-- ── Edit text ── -->
+    <EditText
+        android:id="@+id/etEditMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/edit_input_bg"
+        android:cursorVisible="true"
+        android:gravity="top|start"
+        android:hint="Type your message…"
+        android:inputType="textMultiLine|textCapSentences"
+        android:lineSpacingExtra="4dp"
+        android:maxLines="6"
+        android:minLines="2"
+        android:padding="14dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#66FDEBF1"
+        android:textSize="15sp" />
+
+    <!-- ── Character hint ── -->
+    <TextView
+        android:id="@+id/txtCharCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="4dp"
+        android:textColor="#55FFD8E8"
+        android:textSize="11sp" />
+
+    <!-- ── Buttons ── -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <!-- Cancel -->
+        <TextView
+            android:id="@+id/btnEditCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/chat_input_bg"
+            android:gravity="center"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:text="Cancel"
+            android:textColor="#CCFFFFFF"
+            android:textSize="14sp" />
+
+        <!-- Save -->
+        <TextView
+            android:id="@+id/btnEditSave"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:background="@drawable/send_action_bg"
+            android:gravity="center"
+            android:paddingStart="26dp"
+            android:paddingEnd="26dp"
+            android:text="Save  ✓"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
