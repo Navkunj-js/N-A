@@ -1,14 +1,13 @@
 package com.navkunj.ishqify;
 
-import android.app.Notification;
-import android.app.NotificationManager;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
-import androidx.core.app.NotificationCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class LoveWorker extends Worker {
@@ -21,39 +20,30 @@ public class LoveWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        Context context = getApplicationContext();
 
-        // Permission check
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (getApplicationContext().checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                return Result.success();
-            }
+        if (!AppIdentity.ANU.equals(AppIdentity.getUser(context))) {
+            return Result.success();
+        }
+        if (!NotificationPreferences.isRomanticEnabled(context)) {
+            return Result.success();
         }
 
-        String[] messages = {
-                "I miss you Anu ❤️",
-                "You are my favorite person 💕",
-                "Thinking about you 😘",
-                "You make my day better 🌸",
-                "Love you forever ❤️"
-        };
+        List<String> messages = new ArrayList<>();
+        messages.add("Anu, you are Nav's favorite little universe.");
+        messages.add("A small reminder: Nav is thinking about you.");
+        messages.add("Nav's heart just sent you a quiet little hug.");
+        messages.add("Tiny relationship tip: save one soft moment from today and talk about it tonight.");
+        messages.add("Love grows quietly when both people feel heard.");
+        messages.add("Together, even ordinary days can become a beautiful story.");
+        messages.add("Your bond is built one kind message, one smile, one memory at a time.");
 
-        String randomMsg = messages[new Random().nextInt(messages.length)];
+        if (messages.isEmpty()) {
+            return Result.success();
+        }
 
-        Notification notification = new NotificationCompat.Builder(getApplicationContext(), "love_channel")
-                .setSmallIcon(R.drawable.heart)
-                .setContentTitle("From Nav ❤️")
-                .setContentText(randomMsg)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .build();
-
-        NotificationManager manager =
-                (NotificationManager) getApplicationContext()
-                        .getSystemService(Context.NOTIFICATION_SERVICE);
-
-        int id = new Random().nextInt(1000);
-        manager.notify(id, notification);
-
+        String randomMsg = messages.get(new Random().nextInt(messages.size()));
+        SoulNotificationHelper.showRelationshipNotification(context, "From Nav", randomMsg);
         return Result.success();
     }
 }

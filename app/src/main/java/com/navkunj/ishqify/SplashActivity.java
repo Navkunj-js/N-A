@@ -27,12 +27,26 @@ public class SplashActivity extends AppCompatActivity {
         });
 
         videoView.setOnCompletionListener(mp -> {
-            Class<?> nextScreen = AppIdentity.hasUser(this)
-                    ? MainActivity.class
-                    : IdentityActivity.class;
-            startActivity(new Intent(SplashActivity.this, nextScreen));
+            Intent nextIntent = buildNextIntent();
+            startActivity(nextIntent);
+            MotionUtils.applyScreenTransition(this);
             finish();
         });
     }
-}
 
+    private Intent buildNextIntent() {
+        if (!AppIdentity.hasUser(this)) {
+            return new Intent(SplashActivity.this, IdentityActivity.class);
+        }
+
+        String notificationType = getIntent().getStringExtra("type");
+        if ("chat".equals(notificationType) || "chat_message".equals(notificationType)) {
+            return new Intent(SplashActivity.this, ChatActivity.class);
+        }
+        if ("memories".equals(notificationType) || "memory_activity".equals(notificationType)) {
+            return new Intent(SplashActivity.this, MemoriesActivity.class);
+        }
+
+        return new Intent(SplashActivity.this, MainActivity.class);
+    }
+}

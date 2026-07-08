@@ -34,7 +34,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -64,6 +66,8 @@ public class MemoriesActivity extends AppCompatActivity {
 
     private DatabaseReference memoriesReference;
     private ValueEventListener memoriesListener;
+    private final Map<String, String> knownMemorySignatures = new HashMap<>();
+    private boolean memoriesInitialLoadComplete = false;
 
     private Uri pendingPhotoUri;
     private TextView pendingPhotoLabel;
@@ -72,6 +76,8 @@ public class MemoriesActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_memories);
+        MotionUtils.applyScreenTransition(this);
+        UnreadMemoryStore.clear(this);
 
         // 1. Initialize app identity and shared chat room.
         currentUserRole = AppIdentity.getUser(this);
@@ -83,15 +89,13 @@ public class MemoriesActivity extends AppCompatActivity {
         }
 
         currentDeviceId = DeviceIdentity.getOrCreate(this);
+        SharedRoomMembership.ensure(this);
         roomId = ChatSession.getRoomId(this);
         Toast.makeText(this, "Current user: " + currentUserRole, Toast.LENGTH_SHORT).show();
 
         if (roomId.isEmpty()) {
-            Log.e(TAG, "Room ID missing for user: " + currentUserRole);
-            Toast.makeText(this, "Room not found. Please pair again.", Toast.LENGTH_LONG).show();
-            startActivity(new Intent(this, PairChatActivity.class));
-            finish();
-            return;
+            ChatSession.startSharedRoom(this, currentUserRole);
+            roomId = ChatSession.getRoomId(this);
         }
 
         Log.d(TAG, "Starting Memories for Room: " + roomId + " as " + currentUserRole);
@@ -116,7 +120,11 @@ public class MemoriesActivity extends AppCompatActivity {
 
         btnBack.setOnClickListener(v -> finish());
         addMemoryButton.setOnClickListener(v -> showMemoryDialog(null));
+        AppearanceManager.applyAccentBackground(this, addMemoryButton);
+        MotionUtils.addPressScale(btnBack);
+        MotionUtils.addPressScale(addMemoryButton);
         shiftAddMemoryButtonUp();
+        MotionUtils.revealStaggered(new View[]{btnBack, memoriesTitle, memoriesSubtitle, addMemoryButton}, 70, 55);
     }
 
     private void shiftAddMemoryButtonUp() {
@@ -139,6 +147,8 @@ public class MemoriesActivity extends AppCompatActivity {
         memoriesListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                Map<String, MemoryItem> latestMemories = new HashMap<>();
+                Map<String, String> latestSignatures = new HashMap<>();
                 visibleMemories.clear();
                 for (DataSnapshot ds : snapshot.getChildren()) {
                     try {
@@ -146,11 +156,14 @@ public class MemoriesActivity extends AppCompatActivity {
                         if (item != null) {
                             item.id = ds.getKey();
                             visibleMemories.add(item);
+                            latestMemories.put(item.id, item);
+                            latestSignatures.put(item.id, buildMemorySignature(item));
                         }
                     } catch (Exception e) {
                         Log.e(TAG, "Error parsing memory: " + ds.getKey(), e);
                     }
                 }
+                notifyMemoryChangesIfAllowed(latestMemories, latestSignatures);
                 
                 if (visibleMemories.isEmpty()) {
                     visibleMemories.add(MemoryItem.placeholder());
@@ -174,6 +187,38 @@ public class MemoriesActivity extends AppCompatActivity {
         memoriesReference.addValueEventListener(memoriesListener);
     }
 
+    private void notifyMemoryChangesIfAllowed(Map<String, MemoryItem> latestMemories,
+                                              Map<String, String> latestSignatures) {
+        if (!memoriesInitialLoadComplete) {
+            knownMemorySignatures.clear();
+            knownMemorySignatures.putAll(latestSignatures);
+            memoriesInitialLoadComplete = true;
+            return;
+        }
+
+        for (Map.Entry<String, MemoryItem> entry : latestMemories.entrySet()) {
+            String id = entry.getKey();
+            MemoryItem item = entry.getValue();
+            if (item == null || item.placeholder || currentDeviceId.equals(item.creatorId)) {
+                continue;
+            }
+
+            String previous = knownMemorySignatures.get(id);
+            String latest = latestSignatures.get(id);
+        }
+
+        knownMemorySignatures.clear();
+        knownMemorySignatures.putAll(latestSignatures);
+    }
+
+    private String buildMemorySignature(MemoryItem item) {
+        return safe(item.title) + "|" + safe(item.date) + "|" + safe(item.note) + "|" + safe(item.photoUri);
+    }
+
+    private String safe(String value) {
+        return value == null ? "" : value;
+    }
+
     private void setupViewPager() {
         adapter = new MemoriesAdapter();
         viewPager.setOrientation(ViewPager2.ORIENTATION_VERTICAL);
@@ -191,6 +236,9 @@ public class MemoriesActivity extends AppCompatActivity {
             }
         });
         viewPager.setPageTransformer(new CardStackTransformer());
+        viewPager.setAlpha(0f);
+        viewPager.setTranslationY(dpToPx(20));
+        viewPager.animate().alpha(1f).translationY(0f).setStartDelay(180).setDuration(420).start();
     }
 
     private void showMemoryDialog(@Nullable MemoryItem editingItem) {
@@ -216,7 +264,7 @@ public class MemoriesActivity extends AppCompatActivity {
         TextView photoButton = new TextView(this);
         photoButton.setText("Pick A Photo");
         photoButton.setTextColor(0xFFFFFFFF);
-        photoButton.setBackgroundResource(R.drawable.selected_tab_bg);
+        AppearanceManager.applyAccentBackground(this, photoButton);
         photoButton.setPadding(40, 24, 40, 24);
         photoButton.setGravity(android.view.Gravity.CENTER);
         photoButton.setOnClickListener(v -> openPhotoPicker());
@@ -261,6 +309,7 @@ public class MemoriesActivity extends AppCompatActivity {
     }
 
     private void saveMemoryToFirebase(@Nullable MemoryItem editingItem, String title, String date, String note, String photoUrl) {
+        SharedRoomMembership.ensure(this);
         MemoryItem memory = (editingItem != null) ? editingItem : new MemoryItem();
         memory.title = title;
         memory.date = date;
@@ -274,7 +323,10 @@ public class MemoriesActivity extends AppCompatActivity {
             memory.owner = AppIdentity.getPartner(currentUserRole); // Compatibility field
             
             memoriesReference.push().setValue(memory)
-                .addOnSuccessListener(unused -> Toast.makeText(this, "Memory Saved \u2661", Toast.LENGTH_SHORT).show())
+                .addOnSuccessListener(unused -> {
+                    NotificationRequestWriter.requestMemoryPush(this, roomId, "added", memory.title);
+                    Toast.makeText(this, "Memory Saved \u2661", Toast.LENGTH_SHORT).show();
+                })
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Save failed", e);
                     Toast.makeText(this, "Save Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -291,7 +343,10 @@ public class MemoriesActivity extends AppCompatActivity {
             memory.owner = editingItem.owner;
 
             memoriesReference.child(editingItem.id).setValue(memory)
-                .addOnSuccessListener(unused -> Toast.makeText(this, "Updated Successfully", Toast.LENGTH_SHORT).show())
+                .addOnSuccessListener(unused -> {
+                    NotificationRequestWriter.requestMemoryPush(this, roomId, "updated", memory.title);
+                    Toast.makeText(this, "Updated Successfully", Toast.LENGTH_SHORT).show();
+                })
                 .addOnFailureListener(e -> Toast.makeText(this, "Update Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
         }
     }
@@ -431,6 +486,8 @@ public class MemoriesActivity extends AppCompatActivity {
             boolean isCreator = !m.placeholder && currentDeviceId.equals(m.creatorId);
             holder.edit.setVisibility(isCreator ? View.VISIBLE : View.GONE);
             holder.delete.setVisibility(isCreator ? View.VISIBLE : View.GONE);
+            AppearanceManager.applyAccentText(MemoriesActivity.this, holder.edit);
+            AppearanceManager.applyAccentText(MemoriesActivity.this, holder.delete);
 
             holder.edit.setOnClickListener(v -> showMemoryDialog(m));
             holder.delete.setOnClickListener(v -> deleteMemory(m));
@@ -466,7 +523,10 @@ public class MemoriesActivity extends AppCompatActivity {
                 }
                 if (item.id != null) {
                     memoriesReference.child(item.id).removeValue()
-                            .addOnSuccessListener(unused -> Toast.makeText(this, "Memory deleted", Toast.LENGTH_SHORT).show())
+                            .addOnSuccessListener(unused -> {
+                                NotificationRequestWriter.requestMemoryPush(this, roomId, "deleted", item.title);
+                                Toast.makeText(this, "Memory deleted", Toast.LENGTH_SHORT).show();
+                            })
                             .addOnFailureListener(e -> Toast.makeText(this, "Delete Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             })
@@ -486,7 +546,7 @@ public class MemoriesActivity extends AppCompatActivity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, dpToPx(6));
             lp.setMargins(dpToPx(4), 0, dpToPx(4), 0);
             dot.setLayoutParams(lp);
-            dot.setBackgroundColor(i == selected ? 0xFFE8607A : 0x55FFFFFF);
+            dot.setBackgroundColor(i == selected ? AppearanceManager.palette(this).primary : 0x55FFFFFF);
             dotsContainer.addView(dot);
         }
     }
@@ -523,6 +583,8 @@ public class MemoriesActivity extends AppCompatActivity {
             page.setAlpha(1f - absPos * 0.5f);
             page.setScaleX(1f - absPos * 0.06f);
             page.setScaleY(1f - absPos * 0.06f);
+            page.setTranslationY(position * -24f);
+            page.setRotation(position * -1.4f);
         }
     }
 
@@ -532,5 +594,11 @@ public class MemoriesActivity extends AppCompatActivity {
         if (memoriesListener != null && memoriesReference != null) {
             memoriesReference.removeEventListener(memoriesListener);
         }
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        MotionUtils.applyBackTransition(this);
     }
 }

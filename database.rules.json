@@ -36,10 +36,97 @@
             "deleted": {
               ".validate": "newData.isBoolean()"
             },
+            "seen": {
+              ".validate": "newData.isBoolean()"
+            },
+            "replyText": {
+              ".validate": "newData.isString()"
+            },
+            "replySender": {
+              ".validate": "newData.isString()"
+            },
+            "reaction": {
+              ".validate": "newData.isString()"
+            },
             "$other": {
               ".validate": false
             }
           }
+        },
+        "fcmTokens": {
+          "$deviceId": {
+            ".validate": "newData.hasChildren(['user', 'token', 'updatedAt']) && (newData.child('user').val() === 'Nav' || newData.child('user').val() === 'Anu') && newData.child('token').isString() && newData.child('updatedAt').isNumber()"
+          }
+        },
+        "memories": {
+          "$memoryId": {
+            ".read": true,
+            ".write": "(!data.exists() && newData.exists() && root.child('rooms').child($roomId).child('members').child(newData.child('creatorId').val()).val() === newData.child('creatorName').val()) || (data.exists() && newData.exists() && newData.child('creatorId').val() === data.child('creatorId').val() && newData.child('creatorName').val() === data.child('creatorName').val() && root.child('rooms').child($roomId).child('members').child(data.child('creatorId').val()).val() === data.child('creatorName').val()) || (data.exists() && !newData.exists() && root.child('rooms').child($roomId).child('members').child(data.child('creatorId').val()).val() === data.child('creatorName').val())",
+            ".validate": "!newData.exists() || (newData.hasChildren(['creatorId', 'creatorName', 'creator', 'owner', 'title', 'date', 'note', 'photoUri', 'likes', 'placeholder']) && root.child('rooms').child($roomId).child('members').child(newData.child('creatorId').val()).val() === newData.child('creatorName').val() && (newData.child('creatorName').val() === 'Nav' || newData.child('creatorName').val() === 'Anu') && newData.child('creator').val() === newData.child('creatorName').val() && ((newData.child('creatorName').val() === 'Nav' && newData.child('owner').val() === 'Anu') || (newData.child('creatorName').val() === 'Anu' && newData.child('owner').val() === 'Nav')) && newData.child('creatorId').isString() && newData.child('title').isString() && newData.child('date').isString() && newData.child('note').isString() && newData.child('photoUri').isString() && newData.child('likes').isNumber() && newData.child('placeholder').isBoolean())",
+            "$other": {
+              ".validate": "$other === 'id' || $other === 'creatorId' || $other === 'creatorName' || $other === 'creator' || $other === 'owner' || $other === 'title' || $other === 'date' || $other === 'note' || $other === 'photoUri' || $other === 'likes' || $other === 'placeholder'"
+            }
+          }
+        },
+        "typing": {
+          "$role": {
+            ".validate": "($role === 'Nav' || $role === 'Anu') && newData.isBoolean()"
+          }
+        },
+        "presence": {
+          "$role": {
+            ".validate": "($role === 'Nav' || $role === 'Anu') && newData.isNumber()"
+          }
+        },
+        "notificationRequests": {
+          "$requestId": {
+            ".validate": "newData.hasChildren(['type', 'recipient', 'createdAt']) && newData.child('type').isString() && (newData.child('recipient').val() === 'Nav' || newData.child('recipient').val() === 'Anu') && newData.child('createdAt').isNumber()"
+          }
+        },
+        "waitingForYou": {
+          "$role": {
+            ".validate": "($role === 'Nav' || $role === 'Anu') && (newData.val() === 'Nav' || newData.val() === 'Anu')"
+          }
+        },
+        "loveLine": {
+          ".validate": "newData.hasChildren(['connected', 'updatedBy', 'updatedAt']) && newData.child('connected').isBoolean() && (newData.child('updatedBy').val() === 'Nav' || newData.child('updatedBy').val() === 'Anu') && newData.child('updatedAt').isNumber()",
+          "connected": {
+            ".validate": "newData.isBoolean()"
+          },
+          "updatedBy": {
+            ".validate": "newData.isString() && (newData.val() === 'Nav' || newData.val() === 'Anu')"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "profiles": {
+      "$role": {
+        ".read": "$role === 'Nav' || $role === 'Anu'",
+        ".write": "$role === 'Nav' || $role === 'Anu'",
+        ".validate": "newData.hasChildren(['displayName', 'photoUrl', 'fontStyle', 'bio', 'updatedAt'])",
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "photoUrl": {
+          ".validate": "newData.isString()"
+        },
+        "fontStyle": {
+          ".validate": "newData.isString() && (newData.val() === 'Default' || newData.val() === 'Romantic' || newData.val() === 'Elegant' || newData.val() === 'Soft')"
+        },
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 160"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
         },
         "$other": {
           ".validate": false

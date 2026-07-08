@@ -4,31 +4,31 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.media.MediaPlayer;
-import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.net.URL;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHolder> {
 
@@ -44,6 +44,11 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         void onReplyRequested(Message message);
     }
 
+    public interface SelectionModeCallback {
+        void onSelectionChanged(Set<String> selectedKeys, List<Message> allMessages, View anchorView);
+        void onSelectionModeEnded();
+    }
+
     private static final int TYPE_SENT = 1;
     private static final int TYPE_RECEIVED = 2;
     private static final int TYPE_TYPING = 3;
@@ -52,30 +57,36 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     private final String currentSender;
     private final String currentRole;
     private final MessageActionListener actionListener;
+    private final SimpleDateFormat timeFormat = new SimpleDateFormat("h:mm a", Locale.getDefault());
+    private final Set<String> selectedKeys = new HashSet<>();
+    private final Handler audioHandler = new Handler(Looper.getMainLooper());
+
     private ReactionListener reactionListener;
     private ReplyListener replyListener;
-    private boolean partnerTyping = false;
-
-    // Selection mode
-    private boolean selectionMode = false;
-    private final Set<String> selectedKeys = new HashSet<>();
     private SelectionModeCallback selectionCallback;
+    private boolean selectionMode = false;
+    private boolean partnerTyping = false;
+    private MediaPlayer activePlayer;
+    private MessageViewHolder activeAudioHolder;
+    private String activeAudioUrl;
 
-    private final ExecutorService imageExecutor = Executors.newFixedThreadPool(2);
-    private final SimpleDateFormat timeFormat =
-            new SimpleDateFormat("h:mm a", Locale.getDefault());
+    private final Runnable audioProgressRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (activePlayer == null || activeAudioHolder == null) return;
+            try {
+                int duration = Math.max(activePlayer.getDuration(), 1);
+                int position = activePlayer.getCurrentPosition();
+                activeAudioHolder.audioSeek.setProgress((int) ((position * 1000L) / duration));
+                activeAudioHolder.audioPosition.setText(formatDuration(position));
+                activeAudioHolder.audioDuration.setText(formatDuration(duration));
+                audioHandler.postDelayed(this, 350);
+            } catch (Exception ignored) {
+            }
+        }
+    };
 
-    public interface SelectionModeCallback {
-        void onSelectionChanged(Set<String> selectedKeys, List<Message> allMessages, View anchorView);
-        void onSelectionModeEnded();
-    }
-
-    public ChatAdapter(
-            List<Message> messages,
-            String currentSender,
-            String currentRole,
-            MessageActionListener actionListener
-    ) {
+    public ChatAdapter(List<Message> messages, String currentSender, String currentRole, MessageActionListener actionListener) {
         this.messages = messages;
         this.currentSender = currentSender;
         this.currentRole = currentRole;
@@ -110,9 +121,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
 
     @Override
     public int getItemViewType(int position) {
-        if (partnerTyping && position == messages.size()) {
-            return TYPE_TYPING;
-        }
+        if (partnerTyping && position == messages.size()) return TYPE_TYPING;
         Message message = messages.get(position);
         return currentSender.equalsIgnoreCase(message.sender) ? TYPE_SENT : TYPE_RECEIVED;
     }
@@ -121,22 +130,20 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
     @Override
     public MessageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType == TYPE_TYPING) {
-            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_typing_indicator, parent, false);
-            return new MessageViewHolder(view);
+            return new MessageViewHolder(LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_typing_indicator, parent, false));
         }
-        int layout = viewType == TYPE_SENT
-                ? R.layout.item_sent_message
-                : R.layout.item_received_message;
-        View view = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
-        return new MessageViewHolder(view);
+        int layout = viewType == TYPE_SENT ? R.layout.item_sent_message : R.layout.item_received_message;
+        return new MessageViewHolder(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull MessageViewHolder holder, int position) {
         if (getItemViewType(position) == TYPE_TYPING) {
+            AppearanceManager.applyChatBubble(holder.itemView.getContext(), holder.messageBubble, false);
+            AppearanceManager.applyChatAccentText(holder.itemView.getContext(), holder.message);
             if (holder.message != null) {
-                String partnerRole = "Nav".equals(currentRole) ? "Anu" : "Nav";
-                holder.message.setText(partnerRole + " is typing...");
+                holder.message.setText(("Nav".equals(currentRole) ? "Anu" : "Nav") + " is typing...");
             }
             return;
         }
@@ -147,99 +154,14 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
 
         holder.sender.setText(sentByCurrentUser ? "You \u2661" : partnerRole + " \u2661");
         holder.timestamp.setText(timeFormat.format(new Date(message.time)));
-
-        // Selection highlight
-        boolean selected = selectedKeys.contains(message.key);
-        holder.itemView.setAlpha(selected ? 0.55f : 1.0f);
-        holder.itemView.setBackgroundColor(selected ? 0x33FF80CC : 0x00000000);
-
-        // Reset views
-        holder.image.setVisibility(View.GONE);
-        holder.mediaAction.setVisibility(View.GONE);
-
-        // Seen status (only on sent messages)
-        if (holder.txtSeen != null) {
-            if (sentByCurrentUser && !message.deleted) {
-                holder.txtSeen.setVisibility(View.VISIBLE);
-                holder.txtSeen.setText(message.seen ? "Seen \u2661" : "Sent \u00b7\u00b7");
-                holder.txtSeen.setTextColor(message.seen ? 0xFFFFB3DE : 0xFFCCBBCC);
-            } else {
-                holder.txtSeen.setVisibility(View.GONE);
-            }
-        }
-
-        // Reaction display
-        if (holder.txtReaction != null) {
-            boolean hasReaction = message.reaction != null && !message.reaction.isEmpty();
-            holder.txtReaction.setVisibility(hasReaction ? View.VISIBLE : View.GONE);
-            if (hasReaction) holder.txtReaction.setText(message.reaction);
-        }
-
-        // Reply preview block
-        if (holder.replyBlock != null) {
-            boolean hasReply = message.replyText != null && !message.replyText.isEmpty();
-            holder.replyBlock.setVisibility(hasReply ? View.VISIBLE : View.GONE);
-            if (hasReply) {
-                String replierName = message.replySender != null && message.replySender.equalsIgnoreCase(currentSender)
-                        ? "You" : partnerRole;
-                if (holder.txtReplySender != null) holder.txtReplySender.setText(replierName + " \u2661");
-                if (holder.txtReplyText != null) {
-                    String preview = message.replyText.length() > 60
-                            ? message.replyText.substring(0, 60) + "..." : message.replyText;
-                    holder.txtReplyText.setText(preview);
-                }
-            }
-        }
-
-        // Manual 800ms long press + tap handling
-        final android.os.Handler longPressHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-        final Runnable[] longPressRunnable = {null};
-        final boolean[] longPressTriggered = {false};
-
-        holder.itemView.setOnTouchListener((v, event) -> {
-            switch (event.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    longPressTriggered[0] = false;
-                    longPressRunnable[0] = () -> {
-                        longPressTriggered[0] = true;
-                        if (selectionMode) {
-                            // In selection mode, long press does nothing extra
-                            return;
-                        }
-                        handleLongPress(holder, message, sentByCurrentUser);
-                    };
-                    longPressHandler.postDelayed(longPressRunnable[0], 800);
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    longPressHandler.removeCallbacks(longPressRunnable[0]);
-                    if (!longPressTriggered[0] && event.getActionMasked() == MotionEvent.ACTION_UP) {
-                        // Single tap — toggle selection if in selection mode
-                        if (selectionMode && message.key != null) {
-                            toggleSelection(message.key);
-                            int pos = holder.getBindingAdapterPosition();
-                            if (pos != androidx.recyclerview.widget.RecyclerView.NO_ID) {
-                                notifyItemChanged(pos);
-                            }
-                            if (selectionCallback != null) {
-                                if (selectedKeys.isEmpty()) {
-                                    selectionMode = false;
-                                    selectionCallback.onSelectionModeEnded();
-                                    notifyDataSetChanged();
-                                } else {
-                                    selectionCallback.onSelectionChanged(selectedKeys, messages, holder.itemView);
-                                }
-                            }
-                        }
-                    }
-                    break;
-                case MotionEvent.ACTION_MOVE:
-                    // Cancel long press if finger moves too much
-                    longPressHandler.removeCallbacks(longPressRunnable[0]);
-                    break;
-            }
-            return true;
-        });
+        AppearanceManager.applyChatBubble(holder.itemView.getContext(), holder.messageBubble, sentByCurrentUser);
+        AppearanceManager.applyChatAccentText(holder.itemView.getContext(), holder.sender);
+        resetMediaViews(holder);
+        bindSelection(holder, message);
+        bindSeen(holder, message, sentByCurrentUser);
+        bindReaction(holder, message);
+        bindReply(holder, message, partnerRole);
+        bindTouchHandling(holder, message, sentByCurrentUser);
 
         if (message.deleted) {
             holder.message.setVisibility(View.VISIBLE);
@@ -248,72 +170,133 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
             holder.message.setAlpha(0.7f);
             return;
         }
-        holder.message.setAlpha(1.0f);
+
+        holder.message.setAlpha(1f);
         holder.message.setTextColor(0xFFFFFFFF);
-
-        // Edited tag
-        String displayText = message.text == null ? "" : message.text;
-        if (message.edited && "text".equals(message.type)) {
-            displayText += "  \u270f\ufe0f";
-        }
-
         String type = message.type == null ? "text" : message.type;
         if ("image".equals(type)) {
             holder.message.setVisibility(View.GONE);
             holder.image.setVisibility(View.VISIBLE);
             loadRemoteImage(holder.image, message.mediaUrl);
-            holder.image.setOnClickListener(view -> openUrl(view.getContext(), message.mediaUrl));
+            holder.image.setOnClickListener(view -> openImageViewer(view.getContext(), message.mediaUrl));
+        } else if ("voice".equals(type)) {
+            holder.message.setVisibility(View.GONE);
+            bindAudioBubble(holder, message.mediaUrl);
         } else if ("video".equals(type)) {
             holder.message.setVisibility(View.VISIBLE);
-            holder.message.setText("\uD83C\uDFAC  Video message");
+            holder.message.setText("Video message");
             holder.mediaAction.setVisibility(View.VISIBLE);
-            holder.mediaAction.setText("▶  Play video");
-            holder.mediaAction.setOnClickListener(view -> openUrl(view.getContext(), message.mediaUrl));
-        } else if ("voice".equals(type)) {
-            holder.message.setVisibility(View.VISIBLE);
-            holder.message.setText("\uD83C\uDFA4  Voice note");
-            holder.mediaAction.setVisibility(View.VISIBLE);
-            holder.mediaAction.setText("▶  Play voice note");
-            holder.mediaAction.setOnClickListener(view -> playAudio(view.getContext(), message.mediaUrl));
+            holder.mediaAction.setText("Video preview coming soon");
         } else {
+            String displayText = message.text == null ? "" : message.text;
+            if (message.edited) displayText += "  edited";
             holder.message.setVisibility(View.VISIBLE);
             holder.message.setText(displayText);
         }
     }
 
-    private void handleLongPress(MessageViewHolder holder, Message message, boolean sentByCurrentUser) {
-        if (selectionMode) return;
-        // Vibrate feedback - safe for all API levels
-        try {
-            android.os.Vibrator vib = (android.os.Vibrator) holder.itemView.getContext()
-                    .getSystemService(Context.VIBRATOR_SERVICE);
-            if (vib != null && vib.hasVibrator()) {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    vib.vibrate(android.os.VibrationEffect.createOneShot(40,
-                            android.os.VibrationEffect.DEFAULT_AMPLITUDE));
-                } else {
-                    vib.vibrate(40);
-                }
+    private void resetMediaViews(MessageViewHolder holder) {
+        holder.image.setVisibility(View.GONE);
+        holder.mediaAction.setVisibility(View.GONE);
+        holder.mediaAction.setOnClickListener(null);
+        if (holder.audioBubble != null) holder.audioBubble.setVisibility(View.GONE);
+        if (holder.audioPlay != null) holder.audioPlay.setText("▶");
+        if (holder.audioSeek != null) holder.audioSeek.setProgress(0);
+        if (holder.audioPosition != null) holder.audioPosition.setText("0:00");
+        if (holder.audioDuration != null) holder.audioDuration.setText("0:00");
+    }
+
+    private void bindSelection(MessageViewHolder holder, Message message) {
+        boolean selected = selectedKeys.contains(message.key);
+        holder.itemView.setAlpha(selected ? 0.55f : 1f);
+        int selectedColor = (AppearanceManager.chatPalette(holder.itemView.getContext()).primary & 0x00FFFFFF) | 0x33000000;
+        holder.itemView.setBackgroundColor(selected ? selectedColor : 0x00000000);
+    }
+
+    private void bindSeen(MessageViewHolder holder, Message message, boolean sentByCurrentUser) {
+        if (holder.txtSeen == null) return;
+        if (sentByCurrentUser && !message.deleted) {
+            holder.txtSeen.setVisibility(View.VISIBLE);
+            holder.txtSeen.setText(message.seen ? "Seen \u2661" : "Sent ··");
+            holder.txtSeen.setTextColor(message.seen ? 0xFFFFB3DE : 0xFFCCBBCC);
+        } else {
+            holder.txtSeen.setVisibility(View.GONE);
+        }
+    }
+
+    private void bindReaction(MessageViewHolder holder, Message message) {
+        if (holder.txtReaction == null) return;
+        boolean hasReaction = message.reaction != null && !message.reaction.isEmpty();
+        holder.txtReaction.setVisibility(hasReaction ? View.VISIBLE : View.GONE);
+        if (hasReaction) holder.txtReaction.setText(message.reaction);
+    }
+
+    private void bindReply(MessageViewHolder holder, Message message, String partnerRole) {
+        if (holder.replyBlock == null) return;
+        boolean hasReply = message.replyText != null && !message.replyText.isEmpty();
+        holder.replyBlock.setVisibility(hasReply ? View.VISIBLE : View.GONE);
+        if (!hasReply) return;
+        String replierName = message.replySender != null && message.replySender.equalsIgnoreCase(currentSender)
+                ? "You" : partnerRole;
+        holder.txtReplySender.setText(replierName + " \u2661");
+        String preview = message.replyText.length() > 60 ? message.replyText.substring(0, 60) + "..." : message.replyText;
+        holder.txtReplyText.setText(preview);
+    }
+
+    private void bindTouchHandling(MessageViewHolder holder, Message message, boolean sentByCurrentUser) {
+        Handler longPressHandler = new Handler(Looper.getMainLooper());
+        final Runnable[] longPressRunnable = {null};
+        final boolean[] longPressTriggered = {false};
+        holder.itemView.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    longPressTriggered[0] = false;
+                    longPressRunnable[0] = () -> {
+                        longPressTriggered[0] = true;
+                        if (!selectionMode) handleLongPress(holder, message, sentByCurrentUser);
+                    };
+                    longPressHandler.postDelayed(longPressRunnable[0], 800);
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    longPressHandler.removeCallbacks(longPressRunnable[0]);
+                    if (!longPressTriggered[0] && event.getActionMasked() == MotionEvent.ACTION_UP && selectionMode && message.key != null) {
+                        toggleSelection(message.key);
+                        notifyItemChanged(holder.getBindingAdapterPosition());
+                        notifySelectionChanged(holder);
+                    }
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    longPressHandler.removeCallbacks(longPressRunnable[0]);
+                    break;
             }
-        } catch (Exception ignored) {}
-        // Enter selection mode
+            return true;
+        });
+    }
+
+    private void handleLongPress(MessageViewHolder holder, Message message, boolean sentByCurrentUser) {
         selectionMode = true;
         if (message.key != null) selectedKeys.add(message.key);
         notifyDataSetChanged();
-        if (selectionCallback != null) {
+        notifySelectionChanged(holder);
+    }
+
+    private void notifySelectionChanged(MessageViewHolder holder) {
+        if (selectionCallback == null) return;
+        if (selectedKeys.isEmpty()) {
+            selectionMode = false;
+            selectionCallback.onSelectionModeEnded();
+            notifyDataSetChanged();
+        } else {
             selectionCallback.onSelectionChanged(selectedKeys, messages, holder.itemView);
         }
     }
 
     private void toggleSelection(String key) {
-        if (selectedKeys.contains(key)) {
-            selectedKeys.remove(key);
-        } else {
-            selectedKeys.add(key);
-        }
+        if (selectedKeys.contains(key)) selectedKeys.remove(key);
+        else selectedKeys.add(key);
     }
 
-    // Called by ChatActivity to copy selected messages
     public void copySelectedToClipboard(Context context) {
         StringBuilder sb = new StringBuilder();
         for (Message m : messages) {
@@ -327,11 +310,10 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
             return;
         }
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-        clipboard.setPrimaryClip(ClipData.newPlainText("SoulSync message", text));
-        Toast.makeText(context, "Copied \uD83D\uDCCB", Toast.LENGTH_SHORT).show();
+        clipboard.setPrimaryClip(ClipData.newPlainText("N&A message", text));
+        Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show();
     }
 
-    // Get first selected message (for reply)
     public Message getFirstSelectedMessage() {
         for (Message m : messages) {
             if (selectedKeys.contains(m.key)) return m;
@@ -343,11 +325,8 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         if (partnerTyping == typing) return;
         int typingPosition = messages.size();
         partnerTyping = typing;
-        if (typing) {
-            notifyItemInserted(typingPosition);
-        } else {
-            notifyItemRemoved(typingPosition);
-        }
+        if (typing) notifyItemInserted(typingPosition);
+        else notifyItemRemoved(typingPosition);
     }
 
     public boolean isPartnerTyping() {
@@ -359,42 +338,130 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         return messages.size() + (partnerTyping ? 1 : 0);
     }
 
-    private void openUrl(Context context, String url) {
+    private void loadRemoteImage(ImageView imageView, String url) {
         if (url == null || url.isEmpty()) return;
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        Glide.with(imageView.getContext())
+                .load(url)
+                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .centerCrop()
+                .placeholder(R.drawable.ic_logo)
+                .error(R.drawable.ic_logo)
+                .into(imageView);
+    }
+
+    private void openImageViewer(Context context, String url) {
+        if (url == null || url.isEmpty()) return;
+        Intent intent = new Intent(context, ImageViewerActivity.class);
+        intent.putExtra(ImageViewerActivity.EXTRA_IMAGE_URL, url);
         context.startActivity(intent);
     }
 
-    private void loadRemoteImage(ImageView imageView, String url) {
-        imageView.setImageDrawable(null);
-        if (url == null || url.isEmpty()) return;
-        imageExecutor.execute(() -> {
-            try {
-                Bitmap bitmap = BitmapFactory.decodeStream(new URL(url).openStream());
-                imageView.post(() -> imageView.setImageBitmap(bitmap));
-            } catch (Exception ignored) {
-                imageView.post(() -> imageView.setImageURI(Uri.parse(url)));
+    private void bindAudioBubble(MessageViewHolder holder, String url) {
+        if (holder.audioBubble == null) return;
+        holder.audioBubble.setVisibility(View.VISIBLE);
+        AppearanceManager.applyChatBubble(holder.itemView.getContext(), holder.audioBubble, false);
+        AppearanceManager.applyChatAccentBackground(holder.itemView.getContext(), holder.audioPlay);
+        holder.audioSeek.setProgressTintList(AppearanceManager.chatAccentTint(holder.itemView.getContext()));
+        holder.audioSeek.setThumbTintList(AppearanceManager.chatAccentTint(holder.itemView.getContext()));
+        boolean isActive = url != null && url.equals(activeAudioUrl) && activePlayer != null;
+        holder.audioPlay.setText(isActive && activePlayer.isPlaying() ? "Ⅱ" : "▶");
+        if (isActive) {
+            activeAudioHolder = holder;
+            updateActiveAudioUi();
+        }
+        holder.audioPlay.setOnClickListener(view -> toggleAudio(holder, url));
+        holder.audioSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && activePlayer != null && url != null && url.equals(activeAudioUrl)) {
+                    int target = (int) ((progress / 1000f) * activePlayer.getDuration());
+                    activePlayer.seekTo(target);
+                    holder.audioPosition.setText(formatDuration(target));
+                }
             }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
         });
     }
 
-    private void playAudio(Context context, String url) {
+    private void toggleAudio(MessageViewHolder holder, String url) {
         if (url == null || url.isEmpty()) return;
-        MediaPlayer player = new MediaPlayer();
-        try {
-            player.setDataSource(url);
-            player.setOnPreparedListener(MediaPlayer::start);
-            player.setOnCompletionListener(MediaPlayer::release);
-            player.prepareAsync();
-        } catch (Exception error) {
-            player.release();
-            Toast.makeText(context, "Voice note play nahi ho pa raha.", Toast.LENGTH_SHORT).show();
+        if (activePlayer != null && url.equals(activeAudioUrl)) {
+            if (activePlayer.isPlaying()) {
+                activePlayer.pause();
+                holder.audioPlay.setText("▶");
+            } else {
+                activePlayer.start();
+                holder.audioPlay.setText("Ⅱ");
+                activeAudioHolder = holder;
+                audioHandler.post(audioProgressRunnable);
+            }
+            return;
         }
+
+        stopActiveAudio();
+        activeAudioHolder = holder;
+        activeAudioUrl = url;
+        activePlayer = new MediaPlayer();
+        holder.audioPlay.setText("...");
+        try {
+            activePlayer.setDataSource(url);
+            activePlayer.setOnPreparedListener(player -> {
+                holder.audioDuration.setText(formatDuration(player.getDuration()));
+                holder.audioPlay.setText("Ⅱ");
+                player.start();
+                audioHandler.post(audioProgressRunnable);
+            });
+            activePlayer.setOnCompletionListener(player -> {
+                holder.audioPlay.setText("▶");
+                holder.audioSeek.setProgress(0);
+                holder.audioPosition.setText("0:00");
+                stopActiveAudio();
+            });
+            activePlayer.prepareAsync();
+        } catch (Exception error) {
+            stopActiveAudio();
+            Toast.makeText(holder.itemView.getContext(), "Voice note play nahi ho pa raha.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void updateActiveAudioUi() {
+        if (activePlayer == null || activeAudioHolder == null) return;
+        try {
+            int duration = Math.max(activePlayer.getDuration(), 1);
+            int position = activePlayer.getCurrentPosition();
+            activeAudioHolder.audioDuration.setText(formatDuration(duration));
+            activeAudioHolder.audioPosition.setText(formatDuration(position));
+            activeAudioHolder.audioSeek.setProgress((int) ((position * 1000L) / duration));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void stopActiveAudio() {
+        audioHandler.removeCallbacks(audioProgressRunnable);
+        if (activeAudioHolder != null && activeAudioHolder.audioPlay != null) activeAudioHolder.audioPlay.setText("▶");
+        if (activePlayer != null) {
+            try {
+                activePlayer.stop();
+            } catch (Exception ignored) {
+            }
+            activePlayer.release();
+        }
+        activePlayer = null;
+        activeAudioHolder = null;
+        activeAudioUrl = null;
+    }
+
+    private String formatDuration(int millis) {
+        int totalSeconds = Math.max(0, millis / 1000);
+        return String.format(Locale.getDefault(), "%d:%02d", totalSeconds / 60, totalSeconds % 60);
     }
 
     static class MessageViewHolder extends RecyclerView.ViewHolder {
         final TextView sender;
         final TextView message;
+        final LinearLayout messageBubble;
         final TextView mediaAction;
         final TextView timestamp;
         final ImageView image;
@@ -403,9 +470,15 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         final LinearLayout replyBlock;
         final TextView txtReplySender;
         final TextView txtReplyText;
+        final LinearLayout audioBubble;
+        final TextView audioPlay;
+        final SeekBar audioSeek;
+        final TextView audioPosition;
+        final TextView audioDuration;
 
         MessageViewHolder(@NonNull View itemView) {
             super(itemView);
+            messageBubble = itemView.findViewById(R.id.messageBubble);
             sender = itemView.findViewById(R.id.txtSender);
             TextView textMessage = itemView.findViewById(R.id.txtMessage);
             message = textMessage != null ? textMessage : itemView.findViewById(R.id.txtTypingBubble);
@@ -417,6 +490,11 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
             replyBlock = itemView.findViewById(R.id.replyBlock);
             txtReplySender = itemView.findViewById(R.id.txtReplySender);
             txtReplyText = itemView.findViewById(R.id.txtReplyText);
+            audioBubble = itemView.findViewById(R.id.audioBubble);
+            audioPlay = itemView.findViewById(R.id.btnAudioPlay);
+            audioSeek = itemView.findViewById(R.id.audioSeek);
+            audioPosition = itemView.findViewById(R.id.txtAudioPosition);
+            audioDuration = itemView.findViewById(R.id.txtAudioDuration);
         }
     }
 }

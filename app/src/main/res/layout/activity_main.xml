@@ -1,28 +1,30 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-    <!--  🌌 Romantic Background  -->
+    <!--   🌌 Romantic Background   -->
     <ImageView
         android:id="@+id/bgImage"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_romantic"
+        android:src="@drawable/wall6"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-    <!--  🌸 Overlay  -->
+    <!--   🌸 Overlay   -->
     <View
+        android:id="@+id/homeThemeOverlay"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="#33000000"
+        android:background="#550C0315"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-    <!--  💧 Romantic rain/petal overlay  -->
+    <!--   💧 Romantic rain/petal overlay   -->
     <com.navkunj.ishqify.RainView
         android:id="@+id/rainViewHome"
         android:layout_width="0dp"
@@ -35,36 +37,39 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-    <!--  💖 Main Layout  -->
+    <!--   💖 Main Layout   -->
     <LinearLayout
         android:id="@+id/homeLayout"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingTop="34dp"
-        android:paddingEnd="22dp"
+        android:paddingStart="18dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="18dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-        <!--  🌟 HEADER SECTION  -->
+        <!--   🌟 HEADER SECTION   -->
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="132dp">
-            <!--  👧 Left Avatar  -->
+            android:layout_height="128dp">
+            <!--   👧 Left Avatar   -->
             <LinearLayout
                 android:id="@+id/girlSection"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
-                android:layout_marginTop="26dp"
+                android:layout_marginTop="18dp"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/leftProfileImage"
-                    android:layout_width="62dp"
-                    android:layout_height="62dp"
-                    android:background="@drawable/circle_bg"
-                    android:padding="3dp"
+                    android:layout_width="66dp"
+                    android:layout_height="66dp"
+                    android:background="@drawable/home_avatar_glow"
+                    android:elevation="8dp"
+                    android:padding="4dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/girl" />
 
@@ -73,61 +78,72 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/girl_name_bg"
-                    android:paddingStart="12dp"
+                    android:background="@drawable/home_name_chip_clear"
+                    android:gravity="center"
+                    android:minWidth="86dp"
+                    android:paddingStart="14dp"
                     android:paddingTop="3dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="3dp"
                     android:text="Anu 🎀"
                     android:textColor="#FFFFFF"
-                    android:textSize="14sp" />
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-            <!--  💖 SoulSync Logo  -->
+            <!--   N&A title   -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:layout_marginTop="2dp"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="78dp"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="cursive"
                     android:shadowColor="#FF5CA8"
                     android:shadowDx="0"
                     android:shadowDy="0"
                     android:shadowRadius="18"
-                    android:text="SoulSync"
-                    android:textColor="#FFD9E8"
-                    android:textSize="46sp"
+                    android:text="N&amp;A"
+                    android:textColor="#FFFFE9F4"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.02"
+                    android:shadowColor="#AA2A0820"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="5"
                     android:text="Two souls, one heartbeat 💖"
-                    android:textColor="#FDEBF1"
-                    android:textSize="15sp" />
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="8sp"
+                    android:visibility="gone" />
             </LinearLayout>
-            <!--  👦 Right Avatar  -->
+            <!--   👦 Right Avatar   -->
             <LinearLayout
                 android:id="@+id/boySection"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
-                android:layout_marginTop="26dp"
+                android:layout_marginTop="18dp"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/rightProfileImage"
-                    android:layout_width="62dp"
-                    android:layout_height="62dp"
-                    android:background="@drawable/circle_bg"
-                    android:padding="3dp"
+                    android:layout_width="66dp"
+                    android:layout_height="66dp"
+                    android:background="@drawable/home_avatar_glow"
+                    android:elevation="8dp"
+                    android:padding="4dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/boy" />
 
@@ -136,43 +152,59 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/boy_name_bg"
-                    android:paddingStart="12dp"
+                    android:background="@drawable/home_name_chip_clear"
+                    android:gravity="center"
+                    android:minWidth="86dp"
+                    android:paddingStart="14dp"
                     android:paddingTop="3dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="3dp"
                     android:text="Nav 💗"
                     android:textColor="#FFFFFF"
-                    android:textSize="14sp" />
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-            <!--  ⚙ Settings  -->
+            <!--   ⚙ Settings   -->
             <ImageView
                 android:id="@+id/settingsBtn"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:layout_alignParentEnd="true"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/home_glass_card_premium"
+                android:padding="7dp"
                 android:src="@drawable/ic_settings"
-                android:tint="#FFE4F1"
-                android:translationY="-8dp" />
+                app:tint="#FFE4F1"
+                android:translationY="-8dp"
+                android:visibility="gone" />
+
+            <com.navkunj.ishqify.LoveLineView
+                android:id="@+id/loveLineView"
+                android:layout_width="188dp"
+                android:layout_height="48dp"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="25dp"
+                android:elevation="9dp" />
         </RelativeLayout>
-        <!--  💎 Glass Navigation  -->
+        <!--   💎 Glass Navigation   -->
+        <!--   💖 Together Since Card   -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="78dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/glass_nav_bg"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/home_glass_nav_premium"
+            android:elevation="10dp"
             android:gravity="center"
             android:orientation="horizontal"
-            android:padding="9dp"
+            android:padding="8dp"
             android:weightSum="5">
-            <!--  💖 Our Story  -->
+            <!--   💖 Our Story   -->
             <LinearLayout
                 android:id="@+id/navStory"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/selected_tab_bg"
+                android:background="@drawable/home_active_tab_glow"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -183,7 +215,7 @@
                     android:layout_width="23dp"
                     android:layout_height="23dp"
                     android:src="@drawable/ic_heart"
-                    android:tint="#FFFFFF" />
+                    app:tint="#FFFFFF" />
 
                 <TextView
                     android:id="@+id/textStory"
@@ -194,7 +226,7 @@
                     android:textColor="#FFFFFF"
                     android:textSize="11sp" />
             </LinearLayout>
-            <!--  💬 Messages  -->
+            <!--   💬 Messages   -->
             <LinearLayout
                 android:id="@+id/navMessages"
                 android:layout_width="0dp"
@@ -205,12 +237,31 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:id="@+id/iconMessages"
-                    android:layout_width="21dp"
-                    android:layout_height="21dp"
-                    android:src="@drawable/ic_chat"
-                    android:tint="#FDEBF1" />
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="25dp">
+
+                    <ImageView
+                        android:id="@+id/iconMessages"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_chat"
+                        app:tint="#FDEBF1" />
+
+                    <TextView
+                        android:id="@+id/chatUnreadBadge"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/selected_tab_bg"
+                        android:gravity="center"
+                        android:text="1"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/textMessages"
@@ -221,7 +272,7 @@
                     android:textColor="#FDEBF1"
                     android:textSize="10sp" />
             </LinearLayout>
-            <!--  🖼 Gallery  -->
+            <!--   🖼 Gallery   -->
             <LinearLayout
                 android:id="@+id/navHome"
                 android:layout_width="0dp"
@@ -237,7 +288,7 @@
                     android:layout_width="21dp"
                     android:layout_height="21dp"
                     android:src="@drawable/home"
-                    android:tint="#FDEBF1" />
+                    app:tint="#FDEBF1" />
 
                 <TextView
                     android:id="@+id/textHome"
@@ -248,7 +299,7 @@
                     android:textColor="#FDEBF1"
                     android:textSize="10sp" />
             </LinearLayout>
-            <!--  📅 Memories  -->
+            <!--   📅 Memories   -->
             <LinearLayout
                 android:id="@+id/navMemories"
                 android:layout_width="0dp"
@@ -259,12 +310,31 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:id="@+id/iconMemories"
-                    android:layout_width="21dp"
-                    android:layout_height="21dp"
-                    android:src="@drawable/ic_memory"
-                    android:tint="#FDEBF1" />
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="25dp">
+
+                    <ImageView
+                        android:id="@+id/iconMemories"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_memory"
+                        app:tint="#FDEBF1" />
+
+                    <TextView
+                        android:id="@+id/memoryUnreadBadge"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/selected_tab_bg"
+                        android:gravity="center"
+                        android:text="1"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/textMemories"
@@ -275,7 +345,7 @@
                     android:textColor="#FDEBF1"
                     android:textSize="10sp" />
             </LinearLayout>
-            <!--  ⋯ More  -->
+            <!--   ⋯ More   -->
             <LinearLayout
                 android:id="@+id/navMore"
                 android:layout_width="0dp"
@@ -291,7 +361,7 @@
                     android:layout_width="21dp"
                     android:layout_height="21dp"
                     android:src="@drawable/ic_more"
-                    android:tint="#FDEBF1" />
+                    app:tint="#FDEBF1" />
 
                 <TextView
                     android:id="@+id/textMore"
@@ -303,46 +373,45 @@
                     android:textSize="10sp" />
             </LinearLayout>
         </LinearLayout>
-        <!--  💖 Center Romantic Image  -->
-        <ImageView
-            android:id="@+id/centerImage"
+
+        <Space
             android:layout_width="315dp"
-            android:layout_height="237dp"
+            android:layout_height="263dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginLeft="5dp"
-            android:layout_marginTop="0dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/heart_mid" />
-        <!--  💖 Together Since Card  -->
-        <!--  💖 Today's Love Note  -->
+            android:layout_marginTop="0dp" />
+        <!--   💖 Today's Love Note   -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="90dp"
-            android:layout_marginTop="-12dp"
-            android:background="@drawable/timer_card_bg"
+            android:layout_height="91dp"
+            android:layout_marginTop="0dp"
+            android:background="@drawable/home_glass_card_strong"
+            android:elevation="9dp"
             android:orientation="vertical"
             android:paddingStart="12dp"
-            android:paddingTop="1dp"
-            android:paddingEnd="12dp">
-            <!--  💕 Heading  -->
-            <!--  ⏳ Timer Row  -->
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp">
+            <!--   💕 Heading   -->
+            <!--   ⏳ Timer Row   -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:fontFamily="cursive"
+                android:includeFontPadding="false"
                 android:text="♡ Together Since ♡"
                 android:textColor="#FFD8E8"
-                android:textSize="20sp" />
+                android:textSize="19sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
+                android:layout_marginTop="4dp"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:weightSum="4">
-                <!--  DAYS  -->
+                <!--   DAYS   -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -354,26 +423,27 @@
                         android:id="@+id/dayText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
                         android:text="285"
-                        android:textColor="#FFE6F1"
+                        android:textColor="#FFFFFFFF"
                         android:textSize="30sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/loveNoteGreeting"
+                        android:id="@+id/timerDaysLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="DAYS"
                         android:textColor="#FFFFFF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
-                <!--  Divider  -->
+                <!--   Divider   -->
                 <View
                     android:layout_width="1dp"
-                    android:layout_height="52dp"
+                    android:layout_height="48dp"
                     android:background="#44FFFFFF" />
-                <!--  HOURS  -->
-                <!--  HOURS  -->
+                <!--   HOURS   -->
+                <!--   HOURS   -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -385,26 +455,27 @@
                         android:id="@+id/hourText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
                         android:text="12"
-                        android:textColor="#FFE6F1"
+                        android:textColor="#FFFFFFFF"
                         android:textSize="30sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/loveNoteBody"
+                        android:id="@+id/timerHoursLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="HOURS"
                         android:textColor="#FFFFFF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
-                <!--  Divider  -->
+                <!--   Divider   -->
                 <View
                     android:layout_width="1dp"
-                    android:layout_height="52dp"
+                    android:layout_height="48dp"
                     android:background="#44FFFFFF" />
-                <!--  MINUTES  -->
-                <!--  MINUTES  -->
+                <!--   MINUTES   -->
+                <!--   MINUTES   -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -416,26 +487,27 @@
                         android:id="@+id/minuteText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
                         android:text="36"
-                        android:textColor="#FFE6F1"
+                        android:textColor="#FFFFFFFF"
                         android:textSize="30sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/loveNoteSignature"
+                        android:id="@+id/timerMinutesLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="MINUTES"
                         android:textColor="#FFFFFF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
-                <!--  Divider  -->
+                <!--   Divider   -->
                 <View
                     android:layout_width="1dp"
-                    android:layout_height="52dp"
+                    android:layout_height="48dp"
                     android:background="#44FFFFFF" />
-                <!--  SECONDS  -->
-                <!--  SECONDS  -->
+                <!--   SECONDS   -->
+                <!--   SECONDS   -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -447,8 +519,9 @@
                         android:id="@+id/secondText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
                         android:text="48"
-                        android:textColor="#FFE6F1"
+                        android:textColor="#FFFFFFFF"
                         android:textSize="30sp"
                         android:textStyle="bold" />
 
@@ -457,258 +530,364 @@
                         android:layout_height="wrap_content"
                         android:text="SECONDS"
                         android:textColor="#FFFFFF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:layout_width="277dp"
-            android:layout_height="32dp"
-            android:layout_marginLeft="8dp"
-            android:layout_marginTop="2dp"
-            android:fontFamily="cursive"
-            android:text="♡ Today's Love Note ♡"
-            android:textColor="#FFD8E8"
-            android:textSize="20sp" />
-        <!--  💌 Love Note Row  -->
+        <!-- ❤️ Mood + Surprise Row -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="140dp"
-            android:layout_marginTop="0dp"
-            android:orientation="horizontal">
-            <!--  💖 Left Love Card  -->
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:weightSum="2">
+
+            <!-- 🎭 Today's Mood -->
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="135dp"
-                android:layout_weight="1.2"
-                android:background="@drawable/love_note_bg"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="12dp">
-                <!--  💗 Heart  -->
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/home_glass_card_strong"
+                android:elevation="8dp"
+                android:orientation="vertical"
+                android:padding="10dp">
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="💖"
-                    android:textSize="42sp" />
-                <!--  💌 Message  -->
+                    android:layout_gravity="center_horizontal"
+                    android:fontFamily="cursive"
+                    android:text="♡ Today's Mood ♡"
+                    android:textColor="#FFD8E8"
+                    android:textSize="16sp" />
+
+                <!-- Nav Mood -->
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:orientation="vertical">
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/moodNavImage"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/home_avatar_glow"
+                        android:padding="2dp"
+                        android:src="@drawable/boy" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/moodNavName"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Hey Anu,"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Nav"
                         android:textColor="#FFFFFF"
-                        android:textSize="16sp" />
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/moodNavValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="0dp"
-                        android:text="Just a reminder... you're the\nbest part of my every day. 💗"
-                        android:textColor="#FDEBF1"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="0dp"
-                        android:text="- Nav ♡"
-                        android:textColor="#FFBCD8"
-                        android:textSize="13sp" />
+                        android:text="😊 Happy"
+                        android:textColor="#FFFFD4E8"
+                        android:textSize="11sp" />
                 </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="#33FFFFFF" />
+
+                <!-- Anu Mood -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/moodAnuImage"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/home_avatar_glow"
+                        android:padding="2dp"
+                        android:src="@drawable/girl" />
+
+                    <TextView
+                        android:id="@+id/moodAnuName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Anu"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/moodAnuValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🥰 Missing"
+                        android:textColor="#FFFFD4E8"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
             </LinearLayout>
-            <!--  🌸 Space  -->
-            <Space
-                android:layout_width="12dp"
-                android:layout_height="match_parent" />
-            <!--  🎁 Right Surprise Card  -->
+
+            <!-- 🎁 Little Surprise -->
             <LinearLayout
-                android:layout_width="140dp"
-                android:layout_height="match_parent"
-                android:background="@drawable/love_note_bg"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/home_glass_card_strong"
+                android:elevation="8dp"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:padding="10dp">
-                <!--  📸 Couple Images  -->
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="cursive"
+                    android:text="🎁 Little Surprise"
+                    android:textColor="#FFFFEAF5"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:id="@+id/surpriseLeftImage"
-                        android:layout_width="54dp"
-                        android:layout_height="70dp"
-                        android:background="#FFFFFF"
-                        android:padding="3dp"
-                        android:rotation="-6"
-                        android:scaleType="centerCrop"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/home_avatar_glow"
+                        android:padding="2dp"
                         android:src="@drawable/girl" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="8dp"
+                        android:text="💗"
+                        android:textSize="20sp" />
 
                     <ImageView
                         android:id="@+id/surpriseRightImage"
-                        android:layout_width="54dp"
-                        android:layout_height="70dp"
-                        android:layout_marginStart="-6dp"
-                        android:background="#FFFFFF"
-                        android:padding="3dp"
-                        android:rotation="6"
-                        android:scaleType="centerCrop"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/home_avatar_glow"
+                        android:padding="2dp"
                         android:src="@drawable/boy" />
                 </LinearLayout>
-                <!--  🎁 Button  -->
+
                 <LinearLayout
+                    android:id="@+id/littleSurpriseButton"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="36dp"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/selected_tab_bg"
-                    android:gravity="center"
-                    android:orientation="horizontal">
+                    android:background="@drawable/home_surprise_button"
+                    android:gravity="center">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🎁 Little Surprise"
+                        android:text="Open Surprise"
                         android:textColor="#FFFFFF"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
+
             </LinearLayout>
+
         </LinearLayout>
-        <!--  💖 Bottom Footer  -->
+        <!--   💖 Bottom Footer — Later | Music | My AI | Organiser | Settings   -->
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="140dp"
-            android:layout_marginTop="0dp">
-            <!--  🌸 Footer Background  -->
-            <!--  💖 Floating Heart  -->
+            android:layout_height="96dp"
+            android:layout_marginTop="10dp">
+            <!--   Glass bar   -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="92dp"
+                android:layout_height="68dp"
                 android:layout_alignParentBottom="true"
-                android:layout_marginBottom="35dp"
-                android:background="@drawable/footer_glass_bg"
+                android:layout_marginBottom="22dp"
+                android:background="@drawable/home_footer_glass_premium"
+                android:elevation="10dp"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingStart="22dp"
-                android:paddingEnd="22dp"
-                android:weightSum="4">
-                <!--  🏠 Home  -->
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
+                <!--   1️⃣ Later   -->
                 <LinearLayout
+                    android:id="@+id/footerNavLater"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/home"
-                        android:tint="#FFFFFF" />
+                        android:id="@+id/footerIconLater"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_later"
+                        app:tint="#FDEBF1" />
 
                     <TextView
+                        android:id="@+id/footerTextLater"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Home"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp" />
-                </LinearLayout>
-                <!--  🖼 Gallery  -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_gallery"
-                        android:tint="#FDEBF1" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Gallery"
+                        android:text="Later"
                         android:textColor="#FDEBF1"
-                        android:textSize="12sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
-                <!--  🌸 Empty Space For Center Heart  -->
-                <Space
-                    android:layout_width="70dp"
-                    android:layout_height="wrap_content" />
-                <!--  🎵 Playlist  -->
+                <!--   2️⃣ Music   -->
                 <LinearLayout
+                    android:id="@+id/footerNavMusic"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:id="@+id/footerIconMusic"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:src="@drawable/music"
-                        android:tint="#FDEBF1" />
+                        app:tint="#FDEBF1" />
 
                     <TextView
+                        android:id="@+id/footerTextMusic"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Playlist"
+                        android:text="Music"
                         android:textColor="#FDEBF1"
-                        android:textSize="12sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
-                <!--  💬 Chat  -->
+                <!--   3️⃣ My AI — space for floating FAB   -->
+                <Space
+                    android:layout_width="62dp"
+                    android:layout_height="match_parent" />
+                <!--   4️⃣ Organiser   -->
                 <LinearLayout
+                    android:id="@+id/footerNavOrganiser"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_chat"
-                        android:tint="#FDEBF1" />
+                        android:id="@+id/footerIconOrganiser"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_organiser"
+                        app:tint="#FDEBF1" />
 
                     <TextView
+                        android:id="@+id/footerTextOrganiser"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Chat"
+                        android:text="Organiser"
                         android:textColor="#FDEBF1"
-                        android:textSize="12sp" />
+                        android:textSize="10sp" />
+                </LinearLayout>
+                <!--   5️⃣ Settings   -->
+                <LinearLayout
+                    android:id="@+id/footerNavSettings"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/footerIconSettings"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_settings"
+                        app:tint="#FDEBF1" />
+
+                    <TextView
+                        android:id="@+id/footerTextSettings"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Settings"
+                        android:textColor="#FDEBF1"
+                        android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="75dp"
-                android:layout_height="75dp"
+            <!--   ✨ My AI outer glow ring   -->
+            <View
+                android:id="@+id/footerAiRing"
+                android:layout_width="66dp"
+                android:layout_height="66dp"
+                android:layout_alignParentTop="true"
                 android:layout_centerHorizontal="true"
-                android:layout_marginTop="0dp"
-                android:background="@drawable/footer_heart_bg"
-                android:elevation="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/nav_ai_outer_ring"
+                android:elevation="14dp" />
+            <!--   ✨ My AI central FAB   -->
+            <LinearLayout
+                android:id="@+id/footerNavAI"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_alignParentTop="true"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/nav_ai_glow_bg"
+                android:clickable="true"
+                android:elevation="16dp"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
+                <ImageView
+                    android:id="@+id/footerIconAI"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_ai"
+                    app:tint="#FFFFFF" />
+
                 <TextView
+                    android:id="@+id/footerTextAI"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="💖"
-                    android:textSize="38sp" />
+                    android:layout_marginTop="2dp"
+                    android:text="My AI"
+                    android:textColor="#FFFFFF"
+                    android:textSize="8.5sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-            <!--  ✨ Bottom Text  -->
+            <!--   ✨ Bottom tagline   -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -720,4 +899,10 @@
                 android:textSize="5sp" />
         </RelativeLayout>
     </LinearLayout>
+
+    <androidx.constraintlayout.widget.Guideline android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <androidx.constraintlayout.helper.widget.Flow android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -8,6 +8,7 @@
     android:paddingBottom="4dp">
     <!--  Bubble wrapper  -->
     <LinearLayout
+        android:id="@+id/messageBubble"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bubble_sent_bg"
@@ -90,6 +91,66 @@
             android:textColor="#FFFFFF"
             android:textSize="13sp"
             android:visibility="gone" />
+        <!--  In-app audio bubble  -->
+        <LinearLayout
+            android:id="@+id/audioBubble"
+            android:layout_width="230dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/chat_input_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/btnAudioPlay"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/circle_bg"
+                android:gravity="center"
+                android:text="▶"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <SeekBar
+                    android:id="@+id/audioSeek"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:max="1000"
+                    android:progress="0" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/txtAudioPosition"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="0:00"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/txtAudioDuration"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0:00"
+                        android:textColor="#F4E7F3"
+                        android:textSize="10sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
         <!--  Timestamp row  -->
         <LinearLayout
             android:layout_width="wrap_content"

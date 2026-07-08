@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="6dp"
+    android:orientation="vertical">
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="108dp"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="#111827">
+
+        <ImageView
+            android:id="@+id/ivThumbnail"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/music" />
+
+        <!-- Overlay play icon -->
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_play"
+            android:background="@drawable/music_round_glass_bg"
+            android:padding="6dp"
+            app:tint="#FFFFFF" />
+
+        <!-- Duration badge -->
+        <TextView
+            android:id="@+id/tvDuration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="6dp"
+            android:background="@drawable/music_pill_bg"
+            android:fontFamily="@font/poppins_medium"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="4:32"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp" />
+    </androidx.cardview.widget.CardView>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:paddingHorizontal="4dp">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_toStartOf="@+id/btnMore"
+            android:ellipsize="end"
+            android:fontFamily="@font/poppins_semibold"
+            android:maxLines="2"
+            android:text="Kesariya - Full Song"
+            android:textColor="#F8FAFC"
+            android:textSize="13sp" />
+
+        <ImageView
+            android:id="@+id/btnMore"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_alignParentEnd="true"
+            android:src="@drawable/ic_more"
+            app:tint="#9CA3AF" />
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/tvArtist"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:paddingHorizontal="4dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/poppins_regular"
+        android:singleLine="true"
+        android:text="Arijit Singh"
+        android:textColor="#A6ADBA"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/tvStats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:paddingHorizontal="4dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/poppins_regular"
+        android:singleLine="true"
+        android:text="23M views • 2 weeks ago"
+        android:textColor="#7C8796"
+        android:textSize="10sp" />
+
+</LinearLayout>

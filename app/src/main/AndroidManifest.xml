@@ -1,39 +1,57 @@
 ﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
-
-    <application
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:allowBackup="true"
-        android:label="Ishqify"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-
-        <!-- ðŸ”¥ SplashActivity ko launcher bana -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <application android:name=".IshqifyApp" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="true" android:label="N&amp;A" android:networkSecurityConfig="@xml/network_security_config" android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_soulsync"/>
+        <!--  ðŸ”¥ SplashActivity ko launcher bana  -->
         <activity android:name=".SplashActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-
         <activity android:name=".ChatActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".PairChatActivity"/>
         <activity android:name=".IdentityActivity"/>
-
-        <!-- MainActivity -->
+        <activity android:name=".SettingsActivity"/>
+        <activity android:name=".ProfileSettingsActivity"/>
+        <activity android:name=".ProfileDetailActivity"/>
+        <activity android:name=".NotificationSettingsActivity"/>
+        <activity android:name=".AppearanceActivity"/>
+        <activity android:name=".ChatSettingsActivity"/>
+        <activity android:name=".ChatThemesActivity"/>
+        <activity android:name=".ChatWallpapersActivity"/>
+        <activity android:name=".ChatNotificationsActivity"/>
+        <activity android:name=".ChatOptionListActivity"/>
+        <activity android:name=".MemoriesSettingsActivity"/>
+        <activity android:name=".AboutActivity"/>
+        <activity android:name=".MusicActivity" android:launchMode="singleTop" android:exported="true" />
+        <activity android:name=".MusicSearchActivity" android:exported="false" />
+        <service
+            android:name=".MusicPlayerService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <activity android:name=".ImageViewerActivity"/>
+        <activity android:name=".AppsHubActivity"/>
+        <activity android:name=".OrganiserActivity"/>
+        <service android:name=".SoulFirebaseMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+        <!--  MainActivity  -->
         <activity android:name=".MainActivity" android:exported="true"/>
-
-        <!-- ðŸ’– MemoriesActivity -->
-        <activity
-            android:name=".MemoriesActivity"
-            android:exported="false"
-            android:screenOrientation="portrait"/>
-
+        <!--  ðŸ’– MemoriesActivity  -->
+        <activity android:name=".MemoriesActivity" android:exported="false" android:screenOrientation="portrait"/>
     </application>
-
 </manifest>
-

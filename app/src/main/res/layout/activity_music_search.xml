@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/musicSearchRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#08090D"
+    tools:context=".MusicSearchActivity">
+
+    <!-- HEADER (fixed at top) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp">
+
+        <LinearLayout
+            android:id="@+id/btnBackMusicSearch"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:contentDescription="Back">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_back"
+                app:tint="#F8FAFC"
+                android:contentDescription="Back" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search_field"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="14dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_search"
+                app:tint="#9CA3AF"
+                android:importantForAccessibility="no" />
+
+            <EditText
+                android:id="@+id/etMusicSearchPage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:fontFamily="@font/poppins_regular"
+                android:hint="Search songs"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:paddingStart="8dp"
+                android:paddingEnd="0dp"
+                android:singleLine="true"
+                android:textColor="#F8FAFC"
+                android:textColorHint="#8D95A3"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- SCROLLABLE CONTENT BELOW HEADER -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="72dp"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp">
+
+            <!-- Discover Container (visible when search is empty) -->
+            <LinearLayout
+                android:id="@+id/discoverContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <!-- Title & Subtitle -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:text="Discover Music"
+                    android:textColor="#F8FAFC"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/poppins_regular"
+                    android:text="Search millions of songs instantly"
+                    android:textColor="#A6ADBA"
+                    android:textSize="12sp" />
+
+                <!-- Recent Searches Section -->
+                <TextView
+                    android:id="@+id/recentSearchesHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:text="Recent Searches"
+                    android:textColor="#F8FAFC"
+                    android:textSize="16sp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvRecentSearches"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone"
+                    tools:listitem="@layout/item_recent_search" />
+
+                <!-- Trending Searches Section -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:text="Trending Searches"
+                    android:textColor="#F8FAFC"
+                    android:textSize="16sp" />
+
+                <com.google.android.flexbox.FlexboxLayout
+                    android:id="@+id/trendingContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:flexWrap="wrap"
+                    app:flexDirection="row"
+                    app:alignItems="flex_start"
+                    app:alignContent="flex_start">
+
+                    <!-- Chip items -->
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🔥 Arijit Singh" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎧 AP Dhillon" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎵 Anuv Jain" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎸 KK" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎙️ Atif Aslam" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎤 Ed Sheeran" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎼 Pritam" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎹 Vishal Mishra" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎤 Shreya Ghoshal" />
+
+                    <TextView
+                        style="@style/TrendingChip"
+                        android:text="🎧 Taylor Swift" />
+                </com.google.android.flexbox.FlexboxLayout>
+
+            </LinearLayout>
+
+            <!-- Search Results RecyclerView (initially gone) -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMusicSearchResults"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="16dp"
+                android:clipToPadding="false"
+                android:paddingBottom="16dp"
+                android:visibility="gone"
+                tools:listitem="@layout/item_music_video_card" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Overlays (centered on screen, hidden by default) -->
+    <TextView
+        android:id="@+id/tvMusicSearchEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="32dp"
+        android:fontFamily="@font/poppins_regular"
+        android:gravity="center"
+        android:text="No results found"
+        android:textColor="#A6ADBA"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/musicSearchLoading"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="#6EE7B7"
+        android:visibility="gone" />
+
+</FrameLayout>

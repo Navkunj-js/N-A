@@ -4,12 +4,14 @@
     android:layout_height="match_parent">
 
     <ImageView
+        android:id="@+id/chatBgImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_romantic" />
+        android:src="@drawable/wall1" />
 
     <View
+        android:id="@+id/chatThemeOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#55000000" />

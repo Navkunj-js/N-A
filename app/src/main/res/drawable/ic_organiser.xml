@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Calendar outer box -->
+    <path
+        android:pathData="M3,9L21,9L21,20C21,20.552 20.552,21 20,21L4,21C3.448,21 3,20.552 3,20L3,9Z"
+        android:strokeColor="#fdebf1"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+    <!-- Top bar with pins -->
+    <path
+        android:pathData="M3,9L3,6C3,5.448 3.448,5 4,5L20,5C20.552,5 21,5.448 21,6L21,9"
+        android:strokeColor="#fdebf1"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"/>
+    <!-- Pin left -->
+    <path
+        android:pathData="M8,3L8,7"
+        android:strokeColor="#fdebf1"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"/>
+    <!-- Pin right -->
+    <path
+        android:pathData="M16,3L16,7"
+        android:strokeColor="#fdebf1"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"/>
+    <!-- Grid dots row 1 -->
+    <path
+        android:pathData="M7,13L7,13.01M12,13L12,13.01M17,13L17,13.01"
+        android:strokeColor="#fdebf1"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"/>
+    <!-- Grid dots row 2 -->
+    <path
+        android:pathData="M7,17L7,17.01M12,17L12,17.01"
+        android:strokeColor="#fdebf1"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"/>
+</vector>

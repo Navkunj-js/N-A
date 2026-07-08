@@ -91,6 +91,25 @@ public class ChatActivity extends AppCompatActivity {
     // Online status
     private TextView txtOnlineStatus;
     private ValueEventListener presenceListener;
+    private DatabaseReference myPresenceRef;
+    private DatabaseReference partnerPresenceRef;
+    private Long latestPartnerPresence;
+    private final Runnable refreshPresenceRunnable = new Runnable() {
+        @Override
+        public void run() {
+            renderPartnerPresence(latestPartnerPresence);
+            typingHandler.postDelayed(this, 15_000L);
+        }
+    };
+    private boolean partnerWasOnline = false;
+    private boolean waitingNotificationSent = false;
+    private final Runnable waitingForYouRunnable = () -> {
+        if (roomReference == null || !NotificationPreferences.isRomanticEnabled(this)) return;
+        String myRole = ChatSession.getDisplayName(this);
+        String partnerRole = "Nav".equals(myRole) ? "Anu" : "Nav";
+        roomReference.child("waitingForYou").child(partnerRole).setValue(myRole);
+        NotificationRequestWriter.requestWaitingPush(this, roomId, partnerRole, myRole);
+    };
 
     // Reply state
     private Message replyingToMessage = null;
@@ -122,6 +141,9 @@ public class ChatActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
+        MotionUtils.applyScreenTransition(this);
+        AppearanceManager.applyChatWallpaper(this, findViewById(R.id.chatBgImage));
+        AppearanceManager.tintChatOverlay(this, findViewById(R.id.chatThemeOverlay));
 
         findViewById(R.id.btnBackChat).setOnClickListener(view ->
                 getOnBackPressedDispatcher().onBackPressed());
@@ -129,6 +151,7 @@ public class ChatActivity extends AppCompatActivity {
         messageInput = findViewById(R.id.etMessage);
         actionButton = findViewById(R.id.btnSend);
         chatRecycler = findViewById(R.id.chatRecycler);
+        MotionUtils.setupRecyclerMotion(chatRecycler);
         bottomBar = findViewById(R.id.bottomBar);
         recordingBar = findViewById(R.id.recordingBar);
         recordingTimeText = findViewById(R.id.txtRecordingTime);
@@ -145,6 +168,7 @@ public class ChatActivity extends AppCompatActivity {
         btnSelectionDelete = findViewById(R.id.btnSelectionDelete);
         txtSelectionCount = findViewById(R.id.txtSelectionCount);
         if (txtTypingIndicator != null) txtTypingIndicator.setVisibility(View.GONE);
+        applyChatThemeAccents();
         setupEmojiButton();
 
         waveViews = new View[]{
@@ -153,15 +177,23 @@ public class ChatActivity extends AppCompatActivity {
                 findViewById(R.id.wave7)
         };
         currentSenderId = DeviceIdentity.getOrCreate(this);
+        SharedRoomMembership.ensure(this);
 
         setupPartnerHeader();
         setupMessagesList();
         openPairedRoom();
         updateActionButton();
 
-        findViewById(R.id.btnAttach).setOnClickListener(view -> showAttachOptions());
-        findViewById(R.id.btnCancelVoice).setOnClickListener(view -> cancelVoiceRecording());
-        findViewById(R.id.btnSendVoice).setOnClickListener(view -> stopAndSendVoiceRecording());
+        View attachButton = findViewById(R.id.btnAttach);
+        View cancelVoiceButton = findViewById(R.id.btnCancelVoice);
+        View sendVoiceButton = findViewById(R.id.btnSendVoice);
+        attachButton.setOnClickListener(view -> showAttachOptions());
+        cancelVoiceButton.setOnClickListener(view -> cancelVoiceRecording());
+        sendVoiceButton.setOnClickListener(view -> stopAndSendVoiceRecording());
+        MotionUtils.addPressScale(attachButton);
+        MotionUtils.addPressScale(actionButton);
+        MotionUtils.addPressScale(cancelVoiceButton);
+        MotionUtils.addPressScale(sendVoiceButton);
 
         if (btnCancelReply != null) {
             btnCancelReply.setOnClickListener(v -> clearReply());
@@ -215,6 +247,13 @@ public class ChatActivity extends AppCompatActivity {
         });
 
         keepInputAboveKeyboard();
+    }
+
+    private void applyChatThemeAccents() {
+        AppearanceManager.applyChatAccentBackground(this, actionButton);
+        AppearanceManager.applyChatAccentBackground(this, findViewById(R.id.btnSendVoice));
+        AppearanceManager.applyChatAccentText(this, txtTypingIndicator);
+        AppearanceManager.applyChatAccentText(this, txtOnlineStatus);
     }
 
     // ==================== TYPING INDICATOR ====================
@@ -271,7 +310,7 @@ public class ChatActivity extends AppCompatActivity {
     private void setupPresence() {
         if (roomReference == null) return;
         String myRole = ChatSession.getDisplayName(this);
-        DatabaseReference myPresenceRef = roomReference.child("presence").child(myRole);
+        myPresenceRef = roomReference.child("presence").child(myRole);
         DatabaseReference connectedRef = FirebaseDatabase.getInstance().getReference(".info/connected");
 
         connectedRef.addValueEventListener(new ValueEventListener() {
@@ -279,8 +318,8 @@ public class ChatActivity extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 Boolean connected = snapshot.getValue(Boolean.class);
                 if (Boolean.TRUE.equals(connected)) {
-                    myPresenceRef.setValue(System.currentTimeMillis());
-                    myPresenceRef.onDisconnect().setValue(-System.currentTimeMillis()); // negative = last seen
+                    updateMyPresenceNow();
+                    myPresenceRef.onDisconnect().setValue(System.currentTimeMillis());
                 }
             }
             @Override
@@ -289,29 +328,46 @@ public class ChatActivity extends AppCompatActivity {
 
         // Listen to partner's presence
         String partnerRole = "Nav".equals(myRole) ? "Anu" : "Nav";
-        roomReference.child("presence").child(partnerRole)
-                .addValueEventListener(new ValueEventListener() {
+        partnerPresenceRef = roomReference.child("presence").child(partnerRole);
+        presenceListener = new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        Long val = snapshot.getValue(Long.class);
-                        if (txtOnlineStatus != null) {
-                            if (val == null) {
-                                txtOnlineStatus.setText("Offline");
-                                txtOnlineStatus.setTextColor(0xFFCCBBCC);
-                            } else if (val > 0) {
-                                txtOnlineStatus.setText("\u2022 Online");
-                                txtOnlineStatus.setTextColor(0xFF9CFFB0);
-                            } else {
-                                long lastSeen = -val;
-                                String ago = formatLastSeen(lastSeen);
-                                txtOnlineStatus.setText("Last seen " + ago);
-                                txtOnlineStatus.setTextColor(0xFFCCBBCC);
-                            }
-                        }
+                        latestPartnerPresence = snapshot.getValue(Long.class);
+                        boolean partnerOnline = isPresenceOnline(latestPartnerPresence);
+                        handleWaitingForYouState(partnerRole, partnerOnline);
+                        renderPartnerPresence(latestPartnerPresence);
                     }
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {}
-                });
+                };
+        partnerPresenceRef.addValueEventListener(presenceListener);
+        typingHandler.removeCallbacks(refreshPresenceRunnable);
+        typingHandler.post(refreshPresenceRunnable);
+    }
+
+    private void updateMyPresenceNow() {
+        PresenceManager.updateNow(this);
+    }
+
+    private boolean isPresenceOnline(Long timestamp) {
+        return timestamp != null && Math.abs(System.currentTimeMillis() - Math.abs(timestamp)) < 60_000L;
+    }
+
+    private void renderPartnerPresence(Long timestamp) {
+        if (txtOnlineStatus == null) return;
+        if (timestamp == null) {
+            txtOnlineStatus.setText("Last seen unknown");
+            txtOnlineStatus.setTextColor(0xFFCCBBCC);
+            return;
+        }
+        long lastSeen = Math.abs(timestamp);
+        if (System.currentTimeMillis() - lastSeen < 60_000L) {
+            txtOnlineStatus.setText("\u2022 Online");
+            txtOnlineStatus.setTextColor(0xFF9CFFB0);
+        } else {
+            txtOnlineStatus.setText("Last seen " + formatLastSeen(lastSeen));
+            txtOnlineStatus.setTextColor(0xFFCCBBCC);
+        }
     }
 
     private String formatLastSeen(long timestamp) {
@@ -328,6 +384,7 @@ public class ChatActivity extends AppCompatActivity {
 
     private void markMessagesAsSeen() {
         if (messagesReference == null) return;
+        UnreadMessageStore.clear(this);
         String myRole = ChatSession.getDisplayName(this);
         for (int i = 0; i < messages.size(); i++) {
             Message msg = messages.get(i);
@@ -552,6 +609,7 @@ public class ChatActivity extends AppCompatActivity {
     private void sendTextMessage() {
         String text = messageInput.getText().toString().trim();
         if (text.isEmpty() || messagesReference == null) return;
+        SharedRoomMembership.ensure(this);
 
         Message message = new Message(currentSenderId, "text", text, "", System.currentTimeMillis());
 
@@ -568,6 +626,7 @@ public class ChatActivity extends AppCompatActivity {
         messagesReference.push()
                 .setValue(message)
                 .addOnSuccessListener(unused -> {
+                    NotificationRequestWriter.requestChatPush(this, roomId);
                     if (text.equals(messageInput.getText().toString().trim())) {
                         messageInput.setText("");
                     }
@@ -588,6 +647,7 @@ public class ChatActivity extends AppCompatActivity {
     }
 
     private void sendMediaMessage(String type, String url) {
+        SharedRoomMembership.ensure(this);
         Message message = new Message(currentSenderId, type, "", url, System.currentTimeMillis());
         if (replyingToMessage != null) {
             message.replyText = replyingToMessage.text != null ? replyingToMessage.text : "[media]";
@@ -596,6 +656,7 @@ public class ChatActivity extends AppCompatActivity {
         }
         messagesReference.push()
                 .setValue(message)
+                .addOnSuccessListener(unused -> NotificationRequestWriter.requestChatPush(this, roomId))
                 .addOnFailureListener(error ->
                         Toast.makeText(this, "Media message failed: " + error.getMessage(), Toast.LENGTH_LONG).show());
     }
@@ -703,11 +764,18 @@ public class ChatActivity extends AppCompatActivity {
     }
 
     private void openPairedRoom() {
+        SharedRoomMembership.ensure(this);
         roomId = ChatSession.getRoomId(this);
         if (roomId.isEmpty()) {
-            startActivity(new Intent(this, PairChatActivity.class));
-            finish();
-            return;
+            String user = AppIdentity.getUser(this);
+            if (AppIdentity.isValidUser(user)) {
+                ChatSession.startSharedRoom(this, user);
+                roomId = ChatSession.getRoomId(this);
+            } else {
+                startActivity(new Intent(this, IdentityActivity.class));
+                finish();
+                return;
+            }
         }
 
         roomReference = FirebaseDatabase.getInstance()
@@ -879,6 +947,21 @@ public class ChatActivity extends AppCompatActivity {
         messagesReference.addChildEventListener(messagesListener);
     }
 
+    private void handleWaitingForYouState(String partnerRole, boolean partnerOnline) {
+        if (partnerOnline) {
+            partnerWasOnline = true;
+            waitingNotificationSent = false;
+            typingHandler.removeCallbacks(waitingForYouRunnable);
+            return;
+        }
+
+        if (partnerWasOnline && !waitingNotificationSent && NotificationPreferences.isRomanticEnabled(this)) {
+            waitingNotificationSent = true;
+            typingHandler.removeCallbacks(waitingForYouRunnable);
+            typingHandler.postDelayed(waitingForYouRunnable, 60_000L);
+        }
+    }
+
     private void showMessageActions(Message message) {
         // In selection mode, ignore the old action dialog
         if (chatAdapter.isInSelectionMode()) return;
@@ -995,15 +1078,34 @@ public class ChatActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        updateMyPresenceNow();
+        typingHandler.removeCallbacks(refreshPresenceRunnable);
+        typingHandler.post(refreshPresenceRunnable);
+        AppearanceManager.applyChatWallpaper(this, findViewById(R.id.chatBgImage));
+        AppearanceManager.tintChatOverlay(this, findViewById(R.id.chatThemeOverlay));
+        applyChatThemeAccents();
+        if (chatAdapter != null) chatAdapter.notifyDataSetChanged();
         markMessagesAsSeen();
     }
 
     @Override
+    protected void onPause() {
+        updateMyPresenceNow();
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
+        updateMyPresenceNow();
+        typingHandler.removeCallbacks(refreshPresenceRunnable);
+        if (presenceListener != null && partnerPresenceRef != null) {
+            partnerPresenceRef.removeEventListener(presenceListener);
+        }
         if (messagesListener != null && messagesReference != null) {
             messagesReference.removeEventListener(messagesListener);
         }
         typingHandler.removeCallbacks(stopTypingRunnable);
+        typingHandler.removeCallbacks(waitingForYouRunnable);
         if (roomReference != null && isTyping) {
             String myRole = ChatSession.getDisplayName(this);
             roomReference.child("typing").child(myRole).setValue(false);
@@ -1064,6 +1166,9 @@ public class ChatActivity extends AppCompatActivity {
     private void showRecordingBar() {
         bottomBar.setVisibility(View.GONE);
         recordingBar.setVisibility(View.VISIBLE);
+        recordingBar.setAlpha(0f);
+        recordingBar.setTranslationY(dpToPx(12));
+        recordingBar.animate().alpha(1f).translationY(0f).setDuration(180).start();
         recordingStartedAt = System.currentTimeMillis();
         recordingHandler.post(recordingTick);
     }
@@ -1072,6 +1177,12 @@ public class ChatActivity extends AppCompatActivity {
         recordingHandler.removeCallbacks(recordingTick);
         recordingBar.setVisibility(View.GONE);
         bottomBar.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        MotionUtils.applyBackTransition(this);
     }
 
     private final Runnable recordingTick = new Runnable() {
